@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 )
 
@@ -138,6 +139,59 @@ func cmdDelete(id int) error {
 	return fmt.Errorf("ID %d를 찾을 수 없습니다", id)
 }
 
+func usage() {
+	fmt.Println(`사용법:
+  todo add "할일 내용"   할일 추가
+  todo list             목록 보기
+  todo done <id>        완료 처리
+  todo delete <id>      삭제`)
+}
+
 func main() {
-	fmt.Println("todo")
+	if len(os.Args) < 2 {
+		usage()
+		os.Exit(1)
+	}
+
+	var err error
+	switch os.Args[1] {
+	case "add":
+		if len(os.Args) < 3 {
+			fmt.Fprintln(os.Stderr, "오류: 할일 내용을 입력하세요")
+			os.Exit(1)
+		}
+		err = cmdAdd(os.Args[2])
+	case "list":
+		err = cmdList()
+	case "done":
+		if len(os.Args) < 3 {
+			fmt.Fprintln(os.Stderr, "오류: ID를 입력하세요")
+			os.Exit(1)
+		}
+		id, e := strconv.Atoi(os.Args[2])
+		if e != nil {
+			fmt.Fprintln(os.Stderr, "오류: ID는 숫자여야 합니다")
+			os.Exit(1)
+		}
+		err = cmdDone(id)
+	case "delete":
+		if len(os.Args) < 3 {
+			fmt.Fprintln(os.Stderr, "오류: ID를 입력하세요")
+			os.Exit(1)
+		}
+		id, e := strconv.Atoi(os.Args[2])
+		if e != nil {
+			fmt.Fprintln(os.Stderr, "오류: ID는 숫자여야 합니다")
+			os.Exit(1)
+		}
+		err = cmdDelete(id)
+	default:
+		usage()
+		os.Exit(1)
+	}
+
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "오류:", err)
+		os.Exit(1)
+	}
 }
