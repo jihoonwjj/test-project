@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -38,7 +39,7 @@ func loadTodos() ([]Todo, error) {
 	}
 	var todos []Todo
 	if err := json.Unmarshal(data, &todos); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("~/.todo.json 파일이 손상되었습니다. 삭제 후 다시 시도하세요: %w", err)
 	}
 	return todos, nil
 }
@@ -52,7 +53,11 @@ func saveTodos(todos []Todo) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, data, 0644)
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
 }
 
 func nextID(todos []Todo) int {
@@ -160,7 +165,7 @@ func main() {
 			fmt.Fprintln(os.Stderr, "오류: 할일 내용을 입력하세요")
 			os.Exit(1)
 		}
-		err = cmdAdd(os.Args[2])
+		err = cmdAdd(strings.Join(os.Args[2:], " "))
 	case "list":
 		err = cmdList()
 	case "done":

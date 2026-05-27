@@ -5,7 +5,7 @@
 ## 빌드
 
 ```bash
-go build -o todo.exe .
+go build -o todo .
 ```
 
 ## 사용법
