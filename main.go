@@ -102,6 +102,42 @@ func cmdList() error {
 	return nil
 }
 
+func cmdDone(id int) error {
+	todos, err := loadTodos()
+	if err != nil {
+		return err
+	}
+	for i, t := range todos {
+		if t.ID == id {
+			todos[i].Done = true
+			if err := saveTodos(todos); err != nil {
+				return err
+			}
+			fmt.Printf("완료: [%d] %s\n", t.ID, t.Text)
+			return nil
+		}
+	}
+	return fmt.Errorf("ID %d를 찾을 수 없습니다", id)
+}
+
+func cmdDelete(id int) error {
+	todos, err := loadTodos()
+	if err != nil {
+		return err
+	}
+	for i, t := range todos {
+		if t.ID == id {
+			todos = append(todos[:i], todos[i+1:]...)
+			if err := saveTodos(todos); err != nil {
+				return err
+			}
+			fmt.Printf("삭제됨: [%d] %s\n", t.ID, t.Text)
+			return nil
+		}
+	}
+	return fmt.Errorf("ID %d를 찾을 수 없습니다", id)
+}
+
 func main() {
 	fmt.Println("todo")
 }
