@@ -64,6 +64,44 @@ func nextID(todos []Todo) int {
 	return max + 1
 }
 
+func cmdAdd(text string) error {
+	todos, err := loadTodos()
+	if err != nil {
+		return err
+	}
+	todo := Todo{
+		ID:        nextID(todos),
+		Text:      text,
+		Done:      false,
+		CreatedAt: time.Now(),
+	}
+	todos = append(todos, todo)
+	if err := saveTodos(todos); err != nil {
+		return err
+	}
+	fmt.Printf("추가됨: [%d] %s\n", todo.ID, todo.Text)
+	return nil
+}
+
+func cmdList() error {
+	todos, err := loadTodos()
+	if err != nil {
+		return err
+	}
+	if len(todos) == 0 {
+		fmt.Println("할일이 없습니다.")
+		return nil
+	}
+	for _, t := range todos {
+		mark := " "
+		if t.Done {
+			mark = "x"
+		}
+		fmt.Printf("[%s] %d. %s\n", mark, t.ID, t.Text)
+	}
+	return nil
+}
+
 func main() {
 	fmt.Println("todo")
 }
